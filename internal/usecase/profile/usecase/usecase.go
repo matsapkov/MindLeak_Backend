@@ -8,7 +8,7 @@ import (
 	repoSession "github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/session"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/user"
 	repoUser "github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/user"
-	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/minio_client"
+	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/s3client"
 	"github.com/microcosm-cc/bluemonday"
 )
 
@@ -33,17 +33,17 @@ type Usecase struct {
 	sessionRepo session.SessionRepository
 	userRepo    user.UserRepository
 	profileRepo profile.ProfileRepository
-	minioClient *minio_client.Client
+	s3Client    *s3client.Client
 	sanitizer   *bluemonday.Policy
 }
 
-func NewProfileUsecase(sessionRepo session.SessionRepository, userRepo user.UserRepository, profileRepo profile.ProfileRepository, minioClient *minio_client.Client) *Usecase {
+func NewProfileUsecase(sessionRepo session.SessionRepository, userRepo user.UserRepository, profileRepo profile.ProfileRepository, s3Client *s3client.Client) *Usecase {
 	sanitizer := bluemonday.UGCPolicy()
 	return &Usecase{
 		sessionRepo: sessionRepo,
 		userRepo:    userRepo,
 		profileRepo: profileRepo,
-		minioClient: minioClient,
+		s3Client:    s3Client,
 		sanitizer:   sanitizer,
 	}
 }

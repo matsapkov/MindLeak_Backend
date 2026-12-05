@@ -20,10 +20,10 @@ type AppealCategory struct {
 }
 
 type Appeal struct {
-	AppealID           uuid.UUID `db:"appeal_id"`
-	CreatorID          uuid.UUID `db:"creator_id"`
-	EmailRegistered    string    `db:"email_registered"`
-	CategoryID         int       `db:"category_id"`
+	AppealID           uuid.UUID  `db:"appeal_id"`
+	CreatorID          *uuid.UUID `db:"creator_id"`
+	EmailRegistered    string     `db:"email_registered"`
+	CategoryID         int        `db:"category_id"`
 	Category           AppealCategory
 	Status             Status    `db:"status"`
 	ProblemDescription string    `db:"problem_description"`

@@ -9,7 +9,7 @@ import (
 )
 
 func (u *Usecase) UploadCover(ctx context.Context, userID uuid.UUID, file multipart.File, header *multipart.FileHeader) (models.Profile, error) {
-	url, err := u.minioClient.UploadCover(ctx, userID, file, header)
+	url, err := u.s3Client.UploadCover(ctx, userID, file, header)
 	if err != nil {
 		logger.Error(ctx, err.Error())
 		return models.Profile{}, u.handleError(err)
@@ -33,7 +33,7 @@ func (u *Usecase) UploadCover(ctx context.Context, userID uuid.UUID, file multip
 }
 
 func (u *Usecase) DeleteCover(ctx context.Context, userID uuid.UUID) (models.Profile, error) {
-	err := u.minioClient.DeleteCover(ctx, userID)
+	err := u.s3Client.DeleteCover(ctx, userID)
 	if err != nil {
 		logger.Error(ctx, err.Error())
 		return models.Profile{}, u.handleError(err)
@@ -45,7 +45,7 @@ func (u *Usecase) DeleteCover(ctx context.Context, userID uuid.UUID) (models.Pro
 		return models.Profile{}, u.handleError(err)
 	}
 
-	profile.CoverURL = u.minioClient.GetDefaultCover()
+	profile.CoverURL = u.s3Client.GetDefaultCover()
 
 	updated, err := u.profileRepo.UpdateProfile(ctx, profile)
 	if err != nil {
@@ -57,7 +57,7 @@ func (u *Usecase) DeleteCover(ctx context.Context, userID uuid.UUID) (models.Pro
 }
 
 func (u *Usecase) UploadAvatar(ctx context.Context, userID uuid.UUID, file multipart.File, header *multipart.FileHeader) (models.User, error) {
-	url, err := u.minioClient.UploadAvatar(ctx, userID, file, header)
+	url, err := u.s3Client.UploadAvatar(ctx, userID, file, header)
 	if err != nil {
 		logger.Error(ctx, err.Error())
 		return models.User{}, u.handleError(err)
@@ -81,7 +81,7 @@ func (u *Usecase) UploadAvatar(ctx context.Context, userID uuid.UUID, file multi
 }
 
 func (u *Usecase) DeleteAvatar(ctx context.Context, userID uuid.UUID) (models.User, error) {
-	err := u.minioClient.DeleteAvatar(ctx, userID)
+	err := u.s3Client.DeleteAvatar(ctx, userID)
 	if err != nil {
 		logger.Error(ctx, err.Error())
 		return models.User{}, u.handleError(err)
@@ -93,7 +93,7 @@ func (u *Usecase) DeleteAvatar(ctx context.Context, userID uuid.UUID) (models.Us
 		return models.User{}, u.handleError(err)
 	}
 
-	user.Avatar = u.minioClient.GetDefaultAvatar()
+	user.Avatar = u.s3Client.GetDefaultAvatar()
 
 	updated, err := u.userRepo.UpdateUser(ctx, user)
 	if err != nil {

@@ -3,9 +3,9 @@ package apiserver
 import (
 	"fmt"
 
-	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/config/minio"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/config/postgres"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/config/redis"
+	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/config/s3"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/appeal"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/comment"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/subscriptions"
@@ -13,7 +13,7 @@ import (
 	"net/http"
 
 	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/logger"
-	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/minio_client"
+	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/s3client"
 
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/session"
 	appealUsecase "github.com/go-park-mail-ru/2025_2_MindLeak/internal/usecase/appeal/usecase"
@@ -75,36 +75,36 @@ func New(config *server.Config) (*Server, error) {
 
 	logger.Info(nil, "Redis pool initialized")
 
-	//INITIALIZE MINIO
-	minioCfg := minio.NewMinioConfig()
-	minioClient, err := minio_client.NewClient(
-		minioCfg.Endpoint,
-		minioCfg.User,
-		minioCfg.Password,
-		minioCfg.Bucket,
-		minioCfg.Bucket)
+	// Initialize S3 storage.
+	s3Config := s3.NewConfig()
+	s3Client, err := s3client.NewClient(
+		s3Config.Endpoint,
+		s3Config.AccessKey,
+		s3Config.SecretKey,
+		s3Config.Bucket,
+		s3Config.Bucket)
 	if err != nil {
-		logger.Error(nil, "Error initializing MinIO client")
+		logger.Error(nil, "Error initializing S3 client")
 		return nil, err
 	}
-	logger.Info(nil, "MinIO client initialized")
+	logger.Info(nil, "S3 client initialized")
 
 	sessionRepo := session.NewRedisSessionManager(RedisConfig.GetPool())
-	userRepo := user.NewPostgresUser(DB, minioClient)
+	userRepo := user.NewPostgresUser(DB, s3Client)
 	articleRepo := article.NewArticleRepo(DB)
-	profileRepo := profile.NewPostgresProfile(DB, minioClient)
+	profileRepo := profile.NewPostgresProfile(DB, s3Client)
 	subsRepo := subscriptions.NewPostgresSubscription(DB)
 	commentRepo := comment.NewPostgresComment(DB)
 	appealRepo := appeal.NewPostgresAppeal(DB)
 
-	articleUsecase := articleUsecase.NewArticleUsecase(articleRepo, sessionRepo, minioClient)
-	profileUsecase := profileUsecase.NewProfileUsecase(sessionRepo, userRepo, profileRepo, minioClient)
+	articleUsecase := articleUsecase.NewArticleUsecase(articleRepo, sessionRepo, s3Client)
+	profileUsecase := profileUsecase.NewProfileUsecase(sessionRepo, userRepo, profileRepo, s3Client)
 	authUsecase := authUsecase.NewAuthUsecase(userRepo, sessionRepo, profileRepo)
 	categoryUsecase := categoryUsecase.NewCategoriesUsecase(articleRepo)
 	topBlogsUsecase := topBlogsUsecase.NewTopBlogsUsecase(subsRepo)
 	commentUsecase := commentUsecase.NewCommentUsecase(commentRepo, sessionRepo)
 	subsUsecase := subsUsecase.NewSubscriptionsUsecase(subsRepo, sessionRepo, userRepo)
-	appealUsecase := appealUsecase.NewAppealUsecase(appealRepo, sessionRepo, minioClient)
+	appealUsecase := appealUsecase.NewAppealUsecase(appealRepo, sessionRepo, s3Client)
 	searchBarUsecase := searchBarUsecase.NewSearchBarUsecase(userRepo, articleRepo)
 
 	articleHandler := articleHandler.NewArticleHandler(articleUsecase)

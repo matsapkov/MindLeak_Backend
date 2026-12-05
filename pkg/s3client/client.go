@@ -1,25 +1,25 @@
-package minio_client
+package s3client
 
 import (
 	"fmt"
 
-	minioSDK "github.com/minio/minio-go/v7"
+	s3sdk "github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 )
 
 type Client struct {
-	sdk       *minioSDK.Client
+	sdk       *s3sdk.Client
 	bucket    string
 	publicURL string
 }
 
-func NewClient(endpoint, user, password, bucket, publicURL string) (*Client, error) {
-	sdk, err := minioSDK.New(endpoint, &minioSDK.Options{
-		Creds:  credentials.NewStaticV4(user, password, ""),
+func NewClient(endpoint, accessKey, secretKey, bucket, publicURL string) (*Client, error) {
+	sdk, err := s3sdk.New(endpoint, &s3sdk.Options{
+		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
 		Secure: false,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("init minio_client client: %w", err)
+		return nil, fmt.Errorf("init S3 client: %w", err)
 	}
 
 	return &Client{

@@ -15,15 +15,40 @@ INSERT INTO topic (topic_id, title) VALUES
                                         (1, 'Сервисы')
 ON CONFLICT (topic_id) DO NOTHING;
 
--- Наполнение таблицы appeal_category
+CREATE TYPE appeal_status AS ENUM ('created', 'in_work', 'solved');
+
+CREATE TABLE appeal_category (
+    category_id INT PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE appeal (
+    appeal_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    creator_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
+    email_registered TEXT NOT NULL,
+    category_id INT NOT NULL REFERENCES appeal_category(category_id),
+    status appeal_status NOT NULL DEFAULT 'created',
+    problem_description TEXT NOT NULL,
+    name TEXT NOT NULL,
+    email_for_connect TEXT NOT NULL,
+    screenshot_url TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_appeal_creator_created ON appeal (creator_id, created_at DESC);
+
+CREATE TRIGGER trg_appeal_updated_at
+    BEFORE UPDATE ON appeal
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
 INSERT INTO appeal_category (category_id, name) VALUES
-                                                    (1,'Баг или техническая проблема'),
-                                                    (2,'Проблема с аккаунтом/авторизацией'),
-                                                    (3,'Предложение по функционалу'),
-                                                    (4,'Вопрос по использованию сервиса'),
-                                                    (5,'Жалоба или обратная связь'),
-                                                    (6,'Другое')
-ON CONFLICT (name) DO NOTHING;
+    (1, 'Баг или техническая проблема'),
+    (2, 'Проблема с аккаунтом/авторизацией'),
+    (3, 'Предложение по функционалу'),
+    (4, 'Вопрос по использованию сервиса'),
+    (5, 'Жалоба или обратная связь'),
+    (6, 'Другое');
 
 -- +goose StatementEnd
 
@@ -31,44 +56,12 @@ ON CONFLICT (name) DO NOTHING;
 -- +goose Down
 -- +goose StatementBegin
 
--- Удаляем записи из appeal, которые ссылаются на удаляемые категории
-DELETE FROM appeal
-WHERE category_id IN (
-    SELECT category_id FROM appeal_category WHERE name IN (
-                                                           'Баг или техническая проблема',
-                                                           'Проблема с аккаунтом/авторизацией',
-                                                           'Предложение по функционалу',
-                                                           'Вопрос по использованию сервиса',
-                                                           'Жалоба или обратная связь',
-                                                           'Другое'
-        )
-);
+DROP TABLE appeal;
+DROP TABLE appeal_category;
+DROP TYPE appeal_status;
 
--- Удаляем лайки
-DELETE FROM article_like
-WHERE article_id IN (SELECT article_id FROM article WHERE topic_id IN (0,1,2,3,4,5,6,7,8,9));
-
--- Удаляем комментарии
-DELETE FROM comment
-WHERE article_id IN (SELECT article_id FROM article WHERE topic_id IN (0,1,2,3,4,5,6,7,8,9));
-
--- Удаляем статьи
-DELETE FROM article
-WHERE topic_id IN (0,1,2,3,4,5,6,7,8,9);
-
--- Теперь можно удалить топики
+-- Внешний ключ остановит откат, если рубрики уже используются.
 DELETE FROM topic
 WHERE topic_id IN (0,1,2,3,4,5,6,7,8,9);
-
--- Удаляем категории обращений
-DELETE FROM appeal_category
-WHERE name IN (
-               'Баг или техническая проблема',
-               'Проблема с аккаунтом/авторизацией',
-               'Предложение по функционалу',
-               'Вопрос по использованию сервиса',
-               'Жалоба или обратная связь',
-               'Другое'
-    );
 
 -- +goose StatementEnd

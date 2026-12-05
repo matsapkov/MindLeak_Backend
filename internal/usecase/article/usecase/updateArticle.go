@@ -67,7 +67,7 @@ func (u *Usecase) UpdateArticle(
 		}
 		defer f.Close()
 
-		newURL, err := u.minioClient.UploadMedia(ctx, old.ID, f, file)
+		newURL, err := u.s3Client.UploadMedia(ctx, old.ID, f, file)
 		if err != nil {
 			return models.Article{}, u.handleError(err)
 		}
@@ -81,7 +81,7 @@ func (u *Usecase) UpdateArticle(
 		if err != nil {
 			logger.Error(ctx, "update failed: %v", err)
 			if file != nil {
-				u.minioClient.DeleteMedia(ctx, old.ID)
+				u.s3Client.DeleteMedia(ctx, old.ID)
 			}
 			return models.Article{}, u.handleError(err)
 		}
@@ -89,7 +89,7 @@ func (u *Usecase) UpdateArticle(
 	}
 
 	if oldMediaURL != "" && old.MediaURL != oldMediaURL {
-		u.minioClient.DeleteMedia(ctx, old.ID)
+		u.s3Client.DeleteMedia(ctx, old.ID)
 	}
 
 	return old, nil

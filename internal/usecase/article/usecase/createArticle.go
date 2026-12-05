@@ -33,7 +33,7 @@ func (u *Usecase) CreateArticle(
 		}
 		defer f.Close()
 
-		mediaURL, err = u.minioClient.UploadMedia(ctx, authorID, f, file)
+		mediaURL, err = u.s3Client.UploadMedia(ctx, authorID, f, file)
 		if err != nil {
 			return models.Article{}, u.handleError(err)
 		}
@@ -46,7 +46,7 @@ func (u *Usecase) CreateArticle(
 	if err != nil {
 		logger.Error(ctx, err.Error())
 		if mediaURL != "" {
-			u.minioClient.DeleteMedia(ctx, authorID)
+			u.s3Client.DeleteMedia(ctx, authorID)
 		}
 		return models.Article{}, u.handleError(err)
 	}
@@ -55,7 +55,7 @@ func (u *Usecase) CreateArticle(
 		created.MediaURL = mediaURL
 		_, err = u.articleRepo.UpdateArticle(ctx, created)
 		if err != nil {
-			u.minioClient.DeleteMedia(ctx, authorID)
+			u.s3Client.DeleteMedia(ctx, authorID)
 			return models.Article{}, u.handleError(err)
 		}
 	}

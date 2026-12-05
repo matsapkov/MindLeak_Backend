@@ -107,11 +107,10 @@ CREATE TABLE chat_messages (
     room_id    UUID NOT NULL REFERENCES chat_rooms(room_id) ON DELETE CASCADE,
     user_id    UUID NOT NULL REFERENCES "user"(user_id),
     text       TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    INDEX idx_room_created (room_id, created_at DESC)
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
-
+CREATE INDEX idx_room_created ON chat_messages (room_id, created_at DESC);
 
 -- ----------------------
 -- UPDATE TIMESTAMPS TRIGGERS
@@ -199,6 +198,9 @@ DROP TRIGGER IF EXISTS trg_article_updated_at ON article CASCADE;
 DROP TRIGGER IF EXISTS trg_comment_updated_at ON comment CASCADE;
 
 -- Remove tables
+DROP TABLE IF EXISTS chat_messages;
+DROP TABLE IF EXISTS chat_room_members;
+DROP TABLE IF EXISTS chat_rooms;
 DROP TABLE IF EXISTS media CASCADE;
 DROP TABLE IF EXISTS topic CASCADE;
 DROP TABLE IF EXISTS article_like CASCADE;

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/models"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/logger"
-	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/minio_client"
+	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/s3client"
 	"github.com/google/uuid"
 	"time"
 )
@@ -81,18 +81,18 @@ type ProfileRepository interface {
 }
 
 type PostgresProfile struct {
-	db    *sql.DB
-	minio *minio_client.Client
+	db       *sql.DB
+	s3Client *s3client.Client
 }
 
-func NewPostgresProfile(db *sql.DB, minio *minio_client.Client) *PostgresProfile {
-	return &PostgresProfile{db: db, minio: minio}
+func NewPostgresProfile(db *sql.DB, s3Client *s3client.Client) *PostgresProfile {
+	return &PostgresProfile{db: db, s3Client: s3Client}
 }
 
 func (p *PostgresProfile) CreateProfile(ctx context.Context, userID uuid.UUID) (models.Profile, error) {
 	var profile models.Profile
 
-	defaultCover := p.minio.GetDefaultCover()
+	defaultCover := p.s3Client.GetDefaultCover()
 	defaultSex := models.SexUndefined
 	defaultDate := time.Time{}
 	defaultPhone := ""

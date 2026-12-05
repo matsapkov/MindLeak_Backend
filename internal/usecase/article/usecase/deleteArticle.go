@@ -28,7 +28,7 @@ func (u *Usecase) DeleteArticle(ctx context.Context, sessionID, articleID uuid.U
 	}
 
 	if article.MediaURL != "" {
-		u.minioClient.DeleteMedia(ctx, article.ID)
+		u.s3Client.DeleteMedia(ctx, article.ID)
 	}
 
 	deleted, err := u.articleRepo.DeleteArticle(ctx, articleID)

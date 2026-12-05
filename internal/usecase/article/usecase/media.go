@@ -28,7 +28,7 @@ func (u *Usecase) UploadArticleMedia(
 	oldMediaURL := article.MediaURL
 
 	// 3. Загружаем новую
-	newURL, err := u.minioClient.UploadMedia(ctx, articleID, file, header)
+	newURL, err := u.s3Client.UploadMedia(ctx, articleID, file, header)
 	if err != nil {
 		logger.Error(ctx, "upload article media failed: %v", err)
 		return models.Article{}, u.handleError(err)
@@ -42,13 +42,13 @@ func (u *Usecase) UploadArticleMedia(
 	if err != nil {
 		logger.Error(ctx, "update article failed: %v", err)
 		// Откат: удаляем новую медиа
-		u.minioClient.DeleteMedia(ctx, articleID)
+		u.s3Client.DeleteMedia(ctx, articleID)
 		return models.Article{}, u.handleError(err)
 	}
 
 	// 6. Удаляем старую медиа (если была и не дефолтная)
-	if oldMediaURL != "" && oldMediaURL != u.minioClient.GetDefaultMedia() {
-		u.minioClient.DeleteMedia(ctx, articleID)
+	if oldMediaURL != "" && oldMediaURL != u.s3Client.GetDefaultMedia() {
+		u.s3Client.DeleteMedia(ctx, articleID)
 	}
 
 	return updated, nil
@@ -62,13 +62,13 @@ func (u *Usecase) DeleteArticleMedia(ctx context.Context, articleID uuid.UUID) (
 		return models.Article{}, u.handleError(err)
 	}
 
-	// Удаляем из MinIO (если не дефолт)
-	if article.MediaURL != "" && article.MediaURL != u.minioClient.GetDefaultMedia() {
-		u.minioClient.DeleteMedia(ctx, articleID)
+	// Удаляем из S3 (если не дефолт)
+	if article.MediaURL != "" && article.MediaURL != u.s3Client.GetDefaultMedia() {
+		u.s3Client.DeleteMedia(ctx, articleID)
 	}
 
 	// Ставим дефолт
-	article.MediaURL = u.minioClient.GetDefaultMedia()
+	article.MediaURL = u.s3Client.GetDefaultMedia()
 
 	updated, err := u.articleRepo.UpdateArticle(ctx, article)
 	if err != nil {

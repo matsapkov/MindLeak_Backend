@@ -19,7 +19,7 @@ type Article struct {
 	AuthorID      uuid.UUID `db:"author_id"`
 	Title         string    `db:"title"`
 	Content       string    `db:"content"`
-	MediaURL      string    `db:"media_url,omitempty"` // URL из MinIO
+	MediaURL      string    `db:"media_url,omitempty"` // URL из S3
 	TopicID       int       `db:"topic_id"`
 	Status        string    `db:"status"` // draft, published, archived
 	CommentsCount int       `db:"comments_count"`

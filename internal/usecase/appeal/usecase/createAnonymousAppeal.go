@@ -8,7 +8,6 @@ import (
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/handler/http/appeal/dto"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/models"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/logger"
-	"github.com/google/uuid"
 )
 
 func (u *Usecase) CreateAnonymousAppeal(ctx context.Context, appealDTO dto.AppealInputDto) (models.Appeal, error) {
@@ -18,8 +17,6 @@ func (u *Usecase) CreateAnonymousAppeal(ctx context.Context, appealDTO dto.Appea
 	}
 
 	appeal := models.Appeal{
-		AppealID:           uuid.New(),
-		CreatorID:          uuid.New(),
 		EmailRegistered:    appealDTO.EmailRegistered,
 		Status:             models.Status(appealDTO.Status),
 		ProblemDescription: appealDTO.ProblemDescription,

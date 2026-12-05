@@ -5,7 +5,7 @@ import (
 
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/appeal"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/repository/session"
-	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/minio_client"
+	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/s3client"
 )
 
 var (
@@ -16,14 +16,14 @@ var (
 type Usecase struct {
 	appealRepo  appeal.AppealRepository
 	sessionRepo session.SessionRepository
-	minioClient *minio_client.Client
+	s3Client    *s3client.Client
 }
 
-func NewAppealUsecase(appealRepo appeal.AppealRepository, sessionRepo session.SessionRepository, minioClient *minio_client.Client) *Usecase {
+func NewAppealUsecase(appealRepo appeal.AppealRepository, sessionRepo session.SessionRepository, s3Client *s3client.Client) *Usecase {
 	return &Usecase{
 		appealRepo:  appealRepo,
 		sessionRepo: sessionRepo,
-		minioClient: minioClient,
+		s3Client:    s3Client,
 	}
 }
 

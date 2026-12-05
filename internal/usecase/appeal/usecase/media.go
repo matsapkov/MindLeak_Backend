@@ -21,11 +21,11 @@ func (u *Usecase) UploadScreenshot(ctx context.Context, sessionID uuid.UUID, app
 	}
 
 	userID := session.UserId
-	if appeal.CreatorID != userID {
+	if appeal.CreatorID == nil || *appeal.CreatorID != userID {
 		return models.Appeal{}, errors.New("access denied")
 	}
 
-	url, err := u.minioClient.UploadAppealScreenshot(ctx, userID, file, header)
+	url, err := u.s3Client.UploadAppealScreenshot(ctx, userID, file, header)
 	if err != nil {
 		logger.Error(ctx, err.Error())
 		return models.Appeal{}, err

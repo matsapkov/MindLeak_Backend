@@ -1,4 +1,4 @@
-package minio_client
+package s3client
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/google/uuid"
-	"github.com/minio/minio-go/v7"
+	s3sdk "github.com/minio/minio-go/v7"
 )
 
 func (c *Client) UploadAvatar(ctx context.Context, userID uuid.UUID, file multipart.File, header *multipart.FileHeader) (string, error) {
@@ -16,7 +16,7 @@ func (c *Client) UploadAvatar(ctx context.Context, userID uuid.UUID, file multip
 	}
 
 	filename := fmt.Sprintf("avatars/%s%s", userID, filepath.Ext(header.Filename))
-	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, minio.PutObjectOptions{
+	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, s3sdk.PutObjectOptions{
 		ContentType: header.Header.Get("Content-Type"),
 	})
 	if err != nil {
@@ -32,7 +32,7 @@ func (c *Client) UploadCover(ctx context.Context, userID uuid.UUID, file multipa
 	}
 
 	filename := fmt.Sprintf("covers/%s%s", userID, filepath.Ext(header.Filename))
-	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, minio.PutObjectOptions{
+	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, s3sdk.PutObjectOptions{
 		ContentType: header.Header.Get("Content-Type"),
 	})
 	if err != nil {
@@ -48,7 +48,7 @@ func (c *Client) UploadMedia(ctx context.Context, userID uuid.UUID, file multipa
 	}
 
 	filename := fmt.Sprintf("medias/%s%s", userID, filepath.Ext(header.Filename))
-	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, minio.PutObjectOptions{
+	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, s3sdk.PutObjectOptions{
 		ContentType: header.Header.Get("Content-Type"),
 	})
 	if err != nil {
@@ -64,7 +64,7 @@ func (c *Client) UploadAppealScreenshot(ctx context.Context, userID uuid.UUID, f
 	}
 
 	filename := fmt.Sprintf("appeals/%s%s", userID, filepath.Ext(header.Filename))
-	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, minio.PutObjectOptions{
+	_, err := c.sdk.PutObject(ctx, c.bucket, filename, file, header.Size, s3sdk.PutObjectOptions{
 		ContentType: header.Header.Get("Content-Type"),
 	})
 	if err != nil {

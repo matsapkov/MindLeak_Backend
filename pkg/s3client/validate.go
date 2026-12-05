@@ -1,4 +1,4 @@
-package minio_client
+package s3client
 
 import (
 	"errors"

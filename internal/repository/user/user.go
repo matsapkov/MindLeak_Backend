@@ -7,7 +7,7 @@ import (
 
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/models"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/logger"
-	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/minio_client"
+	"github.com/go-park-mail-ru/2025_2_MindLeak/pkg/s3client"
 	"github.com/lib/pq"
 
 	"github.com/google/uuid"
@@ -93,17 +93,17 @@ type UserRepository interface {
 }
 
 type PostgresUser struct {
-	db    *sql.DB
-	minio *minio_client.Client
+	db       *sql.DB
+	s3Client *s3client.Client
 }
 
-func NewPostgresUser(db *sql.DB, minio *minio_client.Client) *PostgresUser {
-	return &PostgresUser{db: db, minio: minio}
+func NewPostgresUser(db *sql.DB, s3Client *s3client.Client) *PostgresUser {
+	return &PostgresUser{db: db, s3Client: s3Client}
 }
 
 func (p *PostgresUser) CreateUser(ctx context.Context, email, password, name string) (models.User, error) {
 	var user models.User
-	defaultAvatar := p.minio.GetDefaultAvatar()
+	defaultAvatar := p.s3Client.GetDefaultAvatar()
 
 	err := p.db.QueryRowContext(ctx,
 		CreateUserQuery+" RETURNING user_id, email, password, name, avatar, 0 AS subscriptions, 0 AS subscriptions",
