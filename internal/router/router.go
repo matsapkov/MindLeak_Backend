@@ -11,7 +11,6 @@ import (
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/handler/http/subscriptions"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/handler/http/swagger"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/handler/http/topBlogs"
-	chat "github.com/go-park-mail-ru/2025_2_MindLeak/internal/handler/ws"
 	"github.com/go-park-mail-ru/2025_2_MindLeak/internal/middleware"
 	"github.com/gorilla/mux"
 )
@@ -26,7 +25,6 @@ func NewRouter(
 	subsHandler *subscriptions.Handler,
 	appealHandler *appeal.Handler,
 	seacrhBarHandler *search_bar.Handler,
-	chatHandler *chat.Handler,
 ) *mux.Router {
 	router := mux.NewRouter()
 
@@ -96,11 +94,6 @@ func NewRouter(
 	// Поиск
 	router.HandleFunc("/postssearch", seacrhBarHandler.SearchArticles).Methods("GET")
 	router.HandleFunc("/blogssearch", seacrhBarHandler.SearchUsers).Methods("GET")
-	// чаты
-	router.HandleFunc("/chat/rooms", chatHandler.GetRooms).Methods("GET")
-	router.HandleFunc("/chat/rooms", chatHandler.CreateRoom).Methods("POST")
-	router.HandleFunc("/chat/rooms/{room_id}/messages", chatHandler.GetMessages).Methods("GET")
-	router.HandleFunc("/chat/ws", chatHandler.Connect).Methods("GET")
 
 	return router
 }
